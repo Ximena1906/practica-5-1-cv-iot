@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff4fa3"/><stop offset="1" stop-color="#a855f7"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#1a1520"/>
+  <rect x="6" y="6" width="52" height="52" rx="11" fill="none" stroke="url(#g)" stroke-width="3"/>
+  <!-- Mano estilizada con puntos (landmarks) -->
+  <g stroke="#ff9ccc" stroke-width="2.4" stroke-linecap="round" fill="none">
+    <path d="M32 50 L32 36 M32 50 L22 40 L16 33 M32 50 L27 34 L26 22 M32 36 L32 18 M32 50 L38 35 L39 23 M32 50 L43 39 L46 30"/>
+  </g>
+  <g fill="#fff">
+    <circle cx="32" cy="50" r="3"/><circle cx="16" cy="33" r="2.4"/><circle cx="26" cy="22" r="2.4"/>
+    <circle cx="32" cy="18" r="2.4"/><circle cx="39" cy="23" r="2.4"/><circle cx="46" cy="30" r="2.4"/>
+  </g>
+  <circle cx="51" cy="13" r="5" fill="#34d399"/>
+</svg>

@@ -1,0 +1,12 @@
+# Secretos: nunca se suben
+.env
+.env.*
+*.pem
+# Entorno local
+node_modules/
+__pycache__/
+.vercel/
+.DS_Store
+Thumbs.db
+# Evidencias generadas por las pruebas funcionales (se guardan fuera del repo)
+evidencias-locales/

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Laboratorio de visión por computadora: gestos de ambas manos con MediaPipe para el Carrito IoT (práctica 5.1).">
+  <meta name="theme-color" content="#120f16">
+  <title>Visión IoT · Gestos del Carrito</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+        integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-bs-theme="dark">
+  <a class="visually-hidden-focusable saltar" href="#principal">Saltar al contenido</a>
+
+  <header class="barra">
+    <div class="marca">
+      <img src="assets/favicon.svg" alt="" width="38" height="38">
+      <div>
+        <h1>Visión IoT</h1>
+        <p>Gestos de ambas manos · Carrito IoT · Práctica 5.1</p>
+      </div>
+    </div>
+    <ul class="indicadores" aria-label="Estado de los servicios">
+      <li class="indicador" id="ind-camara" data-estado="inactivo"><span class="ind-titulo">Cámara</span><span class="ind-valor">Apagada</span></li>
+      <li class="indicador" id="ind-wss" data-estado="inactivo"><span class="ind-titulo">WSS</span><span class="ind-valor">Sin sesión</span></li>
+      <li class="indicador" id="ind-api" data-estado="sin_verificar"><span class="ind-titulo">API AWS</span><span class="ind-valor">Sin verificar</span></li>
+      <li class="indicador" id="ind-rds" data-estado="sin_verificar"><span class="ind-titulo">RDS</span><span class="ind-valor">Sin verificar</span></li>
+    </ul>
+    <div class="sesion">
+      <span id="sesion-chip" class="chip-sesion" hidden><i class="bi bi-person-check" aria-hidden="true"></i><span id="sesion-texto"></span></span>
+      <button id="btn-sesion" class="btn btn-contorno" type="button"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> <span>Iniciar sesión</span></button>
+    </div>
+  </header>
+
+  <main id="principal" class="laboratorio" tabindex="-1">
+    <!-- ================= Cámara ================= -->
+    <section class="tarjeta escenario-tarjeta" aria-labelledby="t-camara">
+      <div class="tarjeta-cab">
+        <h2 id="t-camara"><i class="bi bi-camera-video" aria-hidden="true"></i> Cámara y 21 puntos por mano</h2>
+        <span id="fps" class="dato-suave" aria-live="off">— fps</span>
+      </div>
+      <div class="escenario" id="escenario">
+        <video id="video" playsinline muted aria-label="Vista de la cámara (no se graba ni se transmite)"></video>
+        <canvas id="lienzo" aria-hidden="true"></canvas>
+        <div id="escenario-aviso" class="escenario-aviso">
+          <i class="bi bi-camera-video-off" aria-hidden="true"></i>
+          <p id="escenario-texto">Pulsa «Iniciar cámara». El video se procesa solo en este navegador: no se graba ni se envía.</p>
+        </div>
+      </div>
+      <div class="controles" role="group" aria-label="Controles de la cámara y del envío">
+        <button id="btn-camara" class="btn btn-rosa" type="button"><i class="bi bi-camera-video" aria-hidden="true"></i> <span>Iniciar cámara</span></button>
+        <button id="btn-calibrar" class="btn btn-contorno" type="button" disabled><i class="bi bi-bullseye" aria-hidden="true"></i> Calibrar</button>
+        <div class="form-check form-switch interruptor">
+          <input class="form-check-input" type="checkbox" role="switch" id="sw-envio" disabled aria-describedby="envio-ayuda">
+          <label class="form-check-label" for="sw-envio">Habilitar envío a AWS</label>
+          <small id="envio-ayuda" class="d-block dato-suave">Desactivado = modo local (solo simulación)</small>
+        </div>
+        <button id="btn-detener" class="btn btn-detener" type="button" aria-keyshortcuts="Escape">
+          <i class="bi bi-stop-circle-fill" aria-hidden="true"></i> DETENER <kbd>Esc</kbd>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= Estado y lectura ================= -->
+    <section class="panel" aria-label="Estado e interpretación">
+      <div class="tarjeta">
+        <div class="tarjeta-cab"><h2><i class="bi bi-shield-check" aria-hidden="true"></i> Estado de control</h2></div>
+        <p id="estado-control" class="estado-control" data-estado="DESARMADO" role="status" aria-live="polite">DESARMADO</p>
+        <p id="estado-motivo" class="dato-suave mb-0">Inicia la cámara para trabajar en modo local.</p>
+      </div>
+
+      <div class="tarjeta">
+        <div class="tarjeta-cab"><h2><i class="bi bi-hand-index" aria-hidden="true"></i> Manos detectadas</h2></div>
+        <div class="manos">
+          <div class="mano" id="mano-izquierda" data-lado="izquierda">
+            <h3>Izquierda · desplazamiento</h3>
+            <p class="mano-gesto">—</p>
+            <p class="mano-comando">Sin comando</p>
+            <p class="mano-detalle dato-suave">No detectada</p>
+          </div>
+          <div class="mano" id="mano-derecha" data-lado="derecha">
+            <h3>Derecha · mecanismos</h3>
+            <p class="mano-gesto">—</p>
+            <p class="mano-comando">Sin comando</p>
+            <p class="mano-detalle dato-suave">No detectada</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tarjeta">
+        <div class="tarjeta-cab"><h2><i class="bi bi-arrow-left-right" aria-hidden="true"></i> Gesto → solicitud → evento</h2></div>
+        <dl class="cadena">
+          <div><dt>Comando solicitado</dt><dd id="cad-solicitud">—</dd></div>
+          <div><dt>Respuesta HTTP (API AWS)</dt><dd id="cad-http">—</dd></div>
+          <div><dt>Último evento WSS</dt><dd id="cad-wss">—</dd></div>
+          <div><dt>Correlación</dt><dd id="cad-correlacion">—</dd></div>
+        </dl>
+        <p class="nota-fisica"><i class="bi bi-info-circle" aria-hidden="true"></i> El evento WSS confirma que la API registró y publicó la orden; <strong>no</strong> confirma movimiento físico (el vehículo no se conecta en esta práctica).</p>
+      </div>
+    </section>
+
+    <!-- ================= Leyenda ================= -->
+    <section class="tarjeta leyenda" aria-labelledby="t-leyenda">
+      <div class="tarjeta-cab"><h2 id="t-leyenda"><i class="bi bi-list-check" aria-hidden="true"></i> Gestos y comandos reales</h2></div>
+      <div class="tabla-caja">
+        <table class="tabla">
+          <caption class="visually-hidden">Correspondencia entre gestos y comandos del catálogo</caption>
+          <thead><tr><th scope="col">Mano</th><th scope="col">Gesto</th><th scope="col">Comando</th><th scope="col">Código</th><th scope="col">Tipo</th></tr></thead>
+          <tbody id="leyenda-cuerpo"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= Consola ================= -->
+    <section class="tarjeta consola-tarjeta" aria-labelledby="t-consola">
+      <div class="tarjeta-cab">
+        <h2 id="t-consola"><i class="bi bi-terminal" aria-hidden="true"></i> Consola</h2>
+        <button id="btn-caida-wss" class="btn btn-contorno btn-sm" type="button" disabled title="Prueba D: cierra el WSS para comprobar el desarme"><i class="bi bi-plug" aria-hidden="true"></i> Simular caída WSS</button>
+        <button id="btn-limpiar" class="btn btn-contorno btn-sm" type="button"><i class="bi bi-eraser" aria-hidden="true"></i> Limpiar</button>
+      </div>
+      <ol id="consola" class="consola" aria-live="polite" aria-relevant="additions"></ol>
+    </section>
+  </main>
+
+  <footer class="pie">
+    Desarrollado por <strong>Ximena Nava Escamilla</strong> · Implementación de soluciones IoT · TecNM Campus Pachuca · 2026
+    <span class="pie-sep">·</span> MediaPipe Hand Landmarker 1.2.3 · sin grabar ni transmitir video
+  </footer>
+
+  <!-- Sesión: cuenta de la plataforma o prueba de Invitado. La contraseña no se guarda. -->
+  <dialog id="dialogo-sesion" class="dialogo" aria-labelledby="t-sesion">
+    <form id="form-sesion" method="dialog" novalidate>
+      <h2 id="t-sesion"><i class="bi bi-person-lock" aria-hidden="true"></i> Sesión con la API</h2>
+      <p class="dato-suave">Usa tu cuenta de la plataforma (Administrador o Comprador) o prueba como Invitado (3 min, comandos restringidos).</p>
+      <label class="form-label" for="sesion-usuario">Usuario</label>
+      <input class="form-control" id="sesion-usuario" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      <label class="form-label mt-2" for="sesion-clave">Contraseña</label>
+      <input class="form-control" id="sesion-clave" name="password" type="password" autocomplete="current-password" required>
+      <p id="sesion-error" class="error-form" role="alert"></p>
+      <div class="dialogo-acciones">
+        <button id="btn-invitado" class="btn btn-contorno" type="button"><i class="bi bi-stopwatch" aria-hidden="true"></i> Probar como Invitado</button>
+        <span class="flex-grow-1"></span>
+        <button id="btn-sesion-cancelar" class="btn btn-contorno" type="button">Cancelar</button>
+        <button id="btn-sesion-entrar" class="btn btn-rosa" type="submit">Entrar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
