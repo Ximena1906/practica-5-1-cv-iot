@@ -37,6 +37,7 @@
   </header>
 
   <main id="principal" class="laboratorio" tabindex="-1">
+    <div class="columna columna-izq">
     <!-- ================= Cámara ================= -->
     <section class="tarjeta escenario-tarjeta" aria-labelledby="t-camara">
       <div class="tarjeta-cab">
@@ -65,12 +66,28 @@
       </div>
     </section>
 
+    <!-- ================= Leyenda ================= -->
+    <section class="tarjeta leyenda" aria-labelledby="t-leyenda">
+      <div class="tarjeta-cab"><h2 id="t-leyenda"><i class="bi bi-list-check" aria-hidden="true"></i> Gestos y comandos reales</h2></div>
+      <div class="tabla-caja">
+        <table class="tabla">
+          <caption class="visually-hidden">Correspondencia entre gestos y comandos del catálogo</caption>
+          <thead><tr><th scope="col">Cómo se hace</th><th scope="col">Mano</th><th scope="col">Gesto</th><th scope="col">Comando</th><th scope="col">Código</th><th scope="col">Tipo</th></tr></thead>
+          <tbody id="leyenda-cuerpo"></tbody>
+        </table>
+      </div>
+    </section>
+    </div>
+
+    <div class="columna columna-der">
     <!-- ================= Estado y lectura ================= -->
     <section class="panel" aria-label="Estado e interpretación">
       <div class="tarjeta">
         <div class="tarjeta-cab"><h2><i class="bi bi-shield-check" aria-hidden="true"></i> Estado de control</h2></div>
-        <p id="estado-control" class="estado-control" data-estado="DESARMADO" role="status" aria-live="polite">DESARMADO</p>
-        <p id="estado-motivo" class="dato-suave mb-0">Inicia la cámara para trabajar en modo local.</p>
+        <div class="estado-fila">
+          <p id="estado-control" class="estado-control" data-estado="DESARMADO" role="status" aria-live="polite">DESARMADO</p>
+          <p id="estado-motivo" class="dato-suave mb-0">Inicia la cámara para trabajar en modo local.</p>
+        </div>
       </div>
 
       <div class="tarjeta">
@@ -103,18 +120,6 @@
       </div>
     </section>
 
-    <!-- ================= Leyenda ================= -->
-    <section class="tarjeta leyenda" aria-labelledby="t-leyenda">
-      <div class="tarjeta-cab"><h2 id="t-leyenda"><i class="bi bi-list-check" aria-hidden="true"></i> Gestos y comandos reales</h2></div>
-      <div class="tabla-caja">
-        <table class="tabla">
-          <caption class="visually-hidden">Correspondencia entre gestos y comandos del catálogo</caption>
-          <thead><tr><th scope="col">Mano</th><th scope="col">Gesto</th><th scope="col">Comando</th><th scope="col">Código</th><th scope="col">Tipo</th></tr></thead>
-          <tbody id="leyenda-cuerpo"></tbody>
-        </table>
-      </div>
-    </section>
-
     <!-- ================= Consola ================= -->
     <section class="tarjeta consola-tarjeta" aria-labelledby="t-consola">
       <div class="tarjeta-cab">
@@ -124,6 +129,7 @@
       </div>
       <ol id="consola" class="consola" aria-live="polite" aria-relevant="additions"></ol>
     </section>
+    </div>
   </main>
 
   <footer class="pie">

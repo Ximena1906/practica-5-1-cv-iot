@@ -106,15 +106,20 @@ function sectoresIzquierda(u) {
     ['PALMA_ARRIBA', -u.avanzarMax, u.avanzarMax],
     ['INCLINADA_DERECHA', u.giroMin, u.giroMax],
     ['INCLINADA_IZQUIERDA', -u.giroMax, -u.giroMin],
-    ['HORIZONTAL_DERECHA', u.lateralMin, u.lateralMax],
-    ['HORIZONTAL_IZQUIERDA', -u.lateralMax, -u.lateralMin],
     ['PALMA_ABAJO', u.retrocederMin, 180],
     ['PALMA_ABAJO', -180, -u.retrocederMin],
   ];
 }
 
-function sectorPara(angulo, previo, u) {
-  const sectores = sectoresIzquierda(u);
+/** Sectores del índice de la mano izquierda (solo el índice extendido): desplazamiento lateral. */
+function sectoresSenalar(u) {
+  return [
+    ['INDICE_DERECHA', u.senalarMin, u.senalarMax],
+    ['INDICE_IZQUIERDA', -u.senalarMax, -u.senalarMin],
+  ];
+}
+
+function sectorPara(angulo, previo, u, sectores = sectoresIzquierda(u)) {
   // Histéresis: el sector anterior se conserva mientras no se salga de él más el margen.
   if (previo) {
     const h = u.histeresisGrados;
@@ -139,6 +144,10 @@ export function clasificarMano(lado, r, { previo = null, offsetGrados = 0, umbra
     if (todos(r, CUATRO, 'extendido')) {
       const angulo = normalizarAngulo(r.anguloBruto - offsetGrados);
       return res(sectorPara(angulo, previo, u));
+    }
+    if (r.dedos.indice === 'extendido' && todos(r, ['medio', 'anular', 'menique'], 'doblado')) {
+      const angulo = normalizarAngulo(r.indiceAngulo - offsetGrados);
+      return res(sectorPara(angulo, previo, u, sectoresSenalar(u)));
     }
     return res(AMBIGUO);
   }

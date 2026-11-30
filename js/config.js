@@ -36,10 +36,12 @@ export const CONFIG = Object.freeze({
 /** Umbrales del motor de gestos y del controlador (valores iniciales ajustables). */
 export const UMBRALES = Object.freeze({
   // Mano izquierda: ángulo del vector muñeca(0) → MCP medio(9), en grados respecto a la posición neutral calibrada.
-  avanzarMax: 25,                // |a| ≤ 25° → AVANZAR (palma hacia arriba)
-  giroMin: 35, giroMax: 60,      // 35°–60° → GIRAR_IZQUIERDA / GIRAR_DERECHA
-  lateralMin: 72, lateralMax: 115, // 72°–115° → MOVER_IZQUIERDA / MOVER_DERECHA (mano horizontal)
-  retrocederMin: 145,            // |a| ≥ 145° → RETROCEDER (dedos hacia abajo)
+  // Palma abierta (4 dedos extendidos):
+  avanzarMax: 22,                // |a| ≤ 22° → AVANZAR (dedos hacia arriba)
+  giroMin: 30, giroMax: 85,      // 30°–85° → GIRAR_IZQUIERDA / GIRAR_DERECHA (sector amplio: basta con ladear la mano)
+  retrocederMin: 140,            // |a| ≥ 140° → RETROCEDER (dedos hacia abajo)
+  // Solo el índice extendido (otra FORMA de mano, no otro ángulo: así no se confunde con girar):
+  senalarMin: 45, senalarMax: 135, // índice señalando a un lado (45°–135°) → MOVER_IZQUIERDA / MOVER_DERECHA
   histeresisGrados: 7,           // un sector ya elegido se conserva hasta salir de él más este margen
   // Forma de la mano
   dedoRectoGrados: 150,          // ángulo en la articulación media para considerar un dedo extendido
@@ -61,10 +63,10 @@ export const GESTOS = Object.freeze({
   izquierda: {
     PALMA_ARRIBA: { comando: 'AVANZAR', descripcion: 'Palma abierta, dedos hacia arriba' },
     PALMA_ABAJO: { comando: 'RETROCEDER', descripcion: 'Palma abierta, dedos hacia abajo' },
-    INCLINADA_IZQUIERDA: { comando: 'GIRAR_IZQUIERDA', descripcion: 'Palma abierta inclinada 35°–60° a tu izquierda' },
-    INCLINADA_DERECHA: { comando: 'GIRAR_DERECHA', descripcion: 'Palma abierta inclinada 35°–60° a tu derecha' },
-    HORIZONTAL_IZQUIERDA: { comando: 'MOVER_IZQUIERDA', descripcion: 'Palma abierta horizontal, dedos a tu izquierda' },
-    HORIZONTAL_DERECHA: { comando: 'MOVER_DERECHA', descripcion: 'Palma abierta horizontal, dedos a tu derecha' },
+    INCLINADA_IZQUIERDA: { comando: 'GIRAR_IZQUIERDA', descripcion: 'Palma abierta ladeada hacia tu izquierda' },
+    INCLINADA_DERECHA: { comando: 'GIRAR_DERECHA', descripcion: 'Palma abierta ladeada hacia tu derecha' },
+    INDICE_IZQUIERDA: { comando: 'MOVER_IZQUIERDA', descripcion: 'Solo el índice, señalando a tu izquierda' },
+    INDICE_DERECHA: { comando: 'MOVER_DERECHA', descripcion: 'Solo el índice, señalando a tu derecha' },
     PUNO: { comando: null, descripcion: 'Puño: sin desplazamiento (detiene el movimiento de esta mano)' },
   },
   derecha: {

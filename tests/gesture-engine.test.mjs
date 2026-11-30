@@ -18,14 +18,28 @@ test('se rechazan landmarks incompletos o inválidos', () => {
   assert.throws(() => aVistaUsuario(new Array(21).fill({ x: NaN, y: 0 })));
 });
 
-test('mano izquierda: los seis desplazamientos por inclinación', () => {
-  const casos = [[0, 'PALMA_ARRIBA', 'AVANZAR'], [180, 'PALMA_ABAJO', 'RETROCEDER'], [-48, 'INCLINADA_IZQUIERDA', 'GIRAR_IZQUIERDA'],
-    [48, 'INCLINADA_DERECHA', 'GIRAR_DERECHA'], [-90, 'HORIZONTAL_IZQUIERDA', 'MOVER_IZQUIERDA'], [90, 'HORIZONTAL_DERECHA', 'MOVER_DERECHA']];
-  for (const [angulo, gesto, comando] of casos) {
-    const m = gestoDe(resultado(izquierda({ angulo })), 'izquierda');
+const SOLO_INDICE = { medio: 'd', anular: 'd', menique: 'd', pulgar: 'd' };
+
+test('mano izquierda: los seis desplazamientos (palma ladeada para girar, índice señalando para mover)', () => {
+  const casos = [[0, {}, 'PALMA_ARRIBA', 'AVANZAR'], [180, {}, 'PALMA_ABAJO', 'RETROCEDER'], [-48, {}, 'INCLINADA_IZQUIERDA', 'GIRAR_IZQUIERDA'],
+    [48, {}, 'INCLINADA_DERECHA', 'GIRAR_DERECHA'], [-90, SOLO_INDICE, 'INDICE_IZQUIERDA', 'MOVER_IZQUIERDA'], [90, SOLO_INDICE, 'INDICE_DERECHA', 'MOVER_DERECHA']];
+  for (const [angulo, dedos, gesto, comando] of casos) {
+    const m = gestoDe(resultado(izquierda({ angulo, dedos })), 'izquierda');
     assert.equal(m.gesto, gesto, `ángulo ${angulo}`);
     assert.equal(m.comando, comando);
   }
+});
+
+test('mano izquierda: girar y mover no se confunden aunque el ángulo sea parecido', () => {
+  for (const angulo of [35, 60, 80]) {
+    assert.equal(gestoDe(resultado(izquierda({ angulo })), 'izquierda').gesto, 'INCLINADA_DERECHA', `palma a ${angulo}°`);
+    assert.equal(gestoDe(resultado(izquierda({ angulo: -angulo })), 'izquierda').gesto, 'INCLINADA_IZQUIERDA', `palma a -${angulo}°`);
+  }
+  for (const angulo of [60, 90, 120]) {
+    assert.equal(gestoDe(resultado(izquierda({ angulo, dedos: SOLO_INDICE })), 'izquierda').gesto, 'INDICE_DERECHA', `índice a ${angulo}°`);
+  }
+  assert.equal(gestoDe(resultado(izquierda({ angulo: 110 })), 'izquierda').gesto, 'AMBIGUO', 'palma acostada ya no es un gesto');
+  assert.equal(gestoDe(resultado(izquierda({ angulo: 0, dedos: SOLO_INDICE })), 'izquierda').gesto, 'AMBIGUO', 'índice hacia arriba con la izquierda no mueve');
 });
 
 test('mano izquierda en puño: sin desplazamiento', () => {
@@ -57,7 +71,7 @@ test('ambos puños se detectan como prioridad', () => {
 });
 
 test('zonas muertas entre sectores son ambiguas (sin comando)', () => {
-  for (const angulo of [30, -30, 66, -66, 130, -130]) {
+  for (const angulo of [26, -26, 100, -100, 125, -125]) {
     const m = gestoDe(resultado(izquierda({ angulo })), 'izquierda');
     assert.equal(m.gesto, AMBIGUO, `ángulo ${angulo}`);
     assert.equal(m.comando, null);
@@ -65,11 +79,11 @@ test('zonas muertas entre sectores son ambiguas (sin comando)', () => {
 });
 
 test('histéresis: el sector se conserva cerca del borde', () => {
-  const r = resultado(izquierda({ angulo: 29 }));
+  const r = resultado(izquierda({ angulo: 27 }));
   assert.equal(interpretarFotograma(r).manos[0].gesto, AMBIGUO);
   assert.equal(interpretarFotograma(r, { previos: { izquierda: 'PALMA_ARRIBA' } }).manos[0].gesto, 'PALMA_ARRIBA');
-  const lejos = resultado(izquierda({ angulo: 34 }));
-  assert.equal(interpretarFotograma(lejos, { previos: { izquierda: 'PALMA_ARRIBA' } }).manos[0].gesto, AMBIGUO);
+  const lejos = resultado(izquierda({ angulo: 33 }));
+  assert.equal(interpretarFotograma(lejos, { previos: { izquierda: 'PALMA_ARRIBA' } }).manos[0].gesto, 'INCLINADA_DERECHA');
 });
 
 test('forma ambigua (dos dedos a medias) no produce comando', () => {
@@ -118,7 +132,7 @@ test('el aspecto del video no cambia el gesto', () => {
 
 test('mano más cerca o más lejos de la cámara (escala) da el mismo gesto', () => {
   for (const palma of [0.08, 0.2, 0.35]) {
-    assert.equal(gestoDe(resultado(izquierda({ angulo: -90, palma })), 'izquierda').gesto, 'HORIZONTAL_IZQUIERDA');
+    assert.equal(gestoDe(resultado(izquierda({ angulo: -90, palma, dedos: SOLO_INDICE })), 'izquierda').gesto, 'INDICE_IZQUIERDA');
     assert.equal(gestoDe(resultado(derecha({ dedos: { pulgar: 'pinza' }, palma })), 'derecha').gesto, 'PINZA_OK');
   }
 });

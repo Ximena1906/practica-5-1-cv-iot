@@ -22,10 +22,10 @@ kbd { background: rgba(0, 0, 0, .35); border: 1px solid rgba(255, 255, 255, .35)
 .marca h1 { margin: 0; font-size: 1.15rem; font-weight: 900; letter-spacing: .3px; }
 .marca p { margin: 0; color: var(--gris); font-size: .74rem; }
 .indicadores { list-style: none; display: flex; gap: 8px; margin: 0 0 0 auto; padding: 0; flex-wrap: wrap; }
-.indicador { display: flex; flex-direction: column; padding: 4px 12px 4px 22px; border: 1px solid var(--borde); border-radius: 999px; background: var(--hundido); position: relative; min-width: 112px; }
+.indicador { display: flex; flex-direction: column; padding: 4px 12px 4px 22px; border: 1px solid var(--borde); border-radius: 999px; background: var(--hundido); position: relative; min-width: 168px; }
 .indicador::before { content: ""; position: absolute; left: 9px; top: 50%; width: 8px; height: 8px; border-radius: 50%; transform: translateY(-50%); background: var(--neutro); }
 .ind-titulo { font-size: .58rem; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--gris); }
-.ind-valor { font-size: .8rem; font-weight: 800; color: var(--neutro); }
+.ind-valor { font-size: .8rem; font-weight: 800; color: var(--neutro); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .indicador[data-estado="ok"]::before { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
 .indicador[data-estado="ok"] .ind-valor { color: var(--ok); }
 .indicador[data-estado="espera"]::before { background: var(--espera); }
@@ -48,12 +48,12 @@ kbd { background: rgba(0, 0, 0, .35); border: 1px solid rgba(255, 255, 255, .35)
 .btn:disabled { opacity: .45; }
 
 /* ---------------- Distribución ---------------- */
-.laboratorio { flex: 1; width: 100%; max-width: 1500px; margin: 0 auto; padding: 14px 16px; display: grid; gap: 14px;
-  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); grid-template-areas: "camara panel" "leyenda consola"; }
-.escenario-tarjeta { grid-area: camara; }
-.panel { grid-area: panel; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.leyenda { grid-area: leyenda; }
-.consola-tarjeta { grid-area: consola; }
+.laboratorio { flex: 1; width: 100%; max-width: 1600px; margin: 0 auto; padding: 14px 16px; display: grid; gap: 14px;
+  grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr); }
+.columna { display: flex; flex-direction: column; gap: 14px; min-width: 0; min-height: 0; }
+.estado-fila { display: flex; align-items: center; gap: 14px; }
+.estado-fila #estado-motivo { flex: 1; min-width: 0; }
+.panel { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .tarjeta { background: linear-gradient(180deg, var(--cuerpo-1), var(--cuerpo-2)); border: 1px solid var(--borde); border-radius: var(--radio); padding: 14px; min-width: 0;
   box-shadow: 0 12px 30px rgba(0, 0, 0, .4); }
 .tarjeta-cab { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
@@ -73,7 +73,7 @@ kbd { background: rgba(0, 0, 0, .35); border: 1px solid rgba(255, 255, 255, .35)
 .interruptor label { font-weight: 800; font-size: .9rem; }
 
 /* ---------------- Estado ---------------- */
-.estado-control { margin: 0 0 4px; font-size: 1.6rem; font-weight: 900; letter-spacing: 1px; padding: 6px 14px; border-radius: 12px; display: inline-block; border: 2px solid var(--neutro); color: var(--neutro); }
+.estado-control { margin: 0; flex-shrink: 0; min-width: 9.2em; text-align: center; font-size: 1.3rem; font-weight: 900; letter-spacing: 1px; padding: 6px 14px; border-radius: 12px; display: inline-block; border: 2px solid var(--neutro); color: var(--neutro); }
 .estado-control[data-estado="LOCAL"] { color: #c4b5fd; border-color: #a78bfa; }
 .estado-control[data-estado="ARMADO"] { color: var(--ok); border-color: var(--ok); box-shadow: 0 0 14px rgba(52, 211, 153, .3); }
 .estado-control[data-estado="ENVIANDO"] { color: var(--espera); border-color: var(--espera); }
@@ -81,24 +81,31 @@ kbd { background: rgba(0, 0, 0, .35); border: 1px solid rgba(255, 255, 255, .35)
 
 /* ---------------- Manos ---------------- */
 .manos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.mano { background: var(--hundido); border: 1px solid var(--borde); border-radius: 12px; padding: 10px; min-width: 0; }
+.mano { background: var(--hundido); border: 1px solid var(--borde); border-radius: 12px; padding: 10px; min-width: 0; height: 132px; overflow: hidden; }
 .mano[data-activa="true"] { border-color: var(--neon); }
 .mano h3 { font-size: .66rem; text-transform: uppercase; letter-spacing: .5px; font-weight: 800; color: var(--gris); margin: 0 0 4px; }
-.mano-gesto { margin: 0; font-weight: 900; font-size: 1rem; overflow-wrap: anywhere; }
+.mano-gesto, .mano-comando { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mano-gesto { margin: 0; font-weight: 900; font-size: 1rem; }
 .mano-comando { margin: 2px 0; font-weight: 800; color: var(--neon); font-size: .86rem; }
-.mano-detalle { margin: 0; }
+.mano-detalle { margin: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+#estado-motivo { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; min-height: 2.9em; }
+#fps { min-width: 5.5em; text-align: right; font-variant-numeric: tabular-nums; }
 
 /* ---------------- Cadena gesto → evento ---------------- */
-.cadena { display: grid; gap: 6px; margin: 0; }
-.cadena > div { display: grid; grid-template-columns: 150px 1fr; gap: 8px; background: var(--hundido); border: 1px solid var(--borde); border-radius: 10px; padding: 6px 10px; }
-.cadena dt { font-size: .66rem; text-transform: uppercase; letter-spacing: .4px; color: var(--gris); font-weight: 800; align-self: center; }
-.cadena dd { margin: 0; font-weight: 700; font-size: .84rem; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.cadena { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0; }
+.cadena > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; background: var(--hundido); border: 1px solid var(--borde); border-radius: 10px; padding: 6px 10px; }
+.cadena dt { font-size: .62rem; text-transform: uppercase; letter-spacing: .4px; color: var(--gris); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cadena dd { margin: 0; font-weight: 700; font-size: .82rem; line-height: 1.3; overflow-wrap: anywhere; font-variant-numeric: tabular-nums;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; height: 2.6em; }
 .cadena dd[data-estado="ok"] { color: var(--ok); }
 .cadena dd[data-estado="mal"] { color: var(--mal); }
 .nota-fisica { margin: 10px 0 0; font-size: .74rem; color: var(--gris); }
 
 /* ---------------- Tablas y consola ---------------- */
-.tabla-caja { overflow-x: auto; border: 1px solid var(--borde); border-radius: 12px; }
+.tabla-caja { overflow: auto; border: 1px solid var(--borde); border-radius: 12px; max-height: 420px; }
+.tabla thead th { position: sticky; top: 0; z-index: 1; }
+.celda-img { width: 92px; padding: 4px 6px !important; }
+.celda-img img { display: block; height: 50px; width: auto; background: #0b0910; border-radius: 8px; }
 .tabla { width: 100%; border-collapse: collapse; font-size: .8rem; }
 .tabla th { background: var(--hundido); color: var(--gris); font-size: .64rem; text-transform: uppercase; letter-spacing: .5px; text-align: left; padding: 7px 9px; }
 .tabla td { padding: 6px 9px; border-top: 1px solid rgba(58, 51, 66, .7); }
@@ -124,9 +131,38 @@ kbd { background: rgba(0, 0, 0, .35); border: 1px solid rgba(255, 255, 255, .35)
 .pie { text-align: center; padding: 12px; font-size: .78rem; color: var(--gris); border-top: 1px solid var(--borde); }
 .pie strong { color: var(--neon); }
 
+/* ---------------- Escritorio: página fija del tamaño de la ventana ----------------
+   Sin scroll de página: la tabla y la consola se desplazan dentro de su propia caja. */
+@media (min-width: 1101px) and (min-height: 600px) {
+  body { height: 100dvh; overflow: hidden; }
+  .laboratorio { min-height: 0; padding: 12px 16px; gap: 12px; }
+  .columna { gap: 12px; }
+  .escenario-tarjeta, .leyenda, .consola-tarjeta { display: flex; flex-direction: column; min-height: 0; }
+  .escenario-tarjeta { flex: 1; }
+  .escenario { flex: 1; min-height: 0; aspect-ratio: auto; }
+  .leyenda { flex: 0 0 31%; min-height: 150px; }
+  .tabla-caja { flex: 1; min-height: 0; max-height: none; }
+  .columna-der { overflow-y: auto; }               /* solo si la ventana es muy baja */
+  .panel { gap: 12px; flex-shrink: 0; }
+  .panel .tarjeta, .tarjeta { padding: 12px; }
+  .tarjeta-cab { margin-bottom: 8px; }
+  .consola-tarjeta { flex: 1; min-height: 150px; }
+  .consola { flex: 1; min-height: 0; height: auto; }
+  .nota-fisica { margin-top: 6px; font-size: .68rem; }
+  .pie { padding: 6px; font-size: .7rem; }
+}
+@media (min-width: 1101px) and (max-height: 820px) {
+  .nota-fisica { display: none; }
+  .mano { height: 112px; }
+  .mano-detalle { -webkit-line-clamp: 2; line-clamp: 2; }
+  .barra { padding-top: 6px; padding-bottom: 6px; }
+}
+
 /* ---------------- Responsivo ---------------- */
 @media (max-width: 1100px) {
   .laboratorio { grid-template-columns: 1fr; grid-template-areas: "camara" "panel" "leyenda" "consola"; }
+  .columna { display: contents; }
+  .escenario-tarjeta { grid-area: camara; } .panel { grid-area: panel; } .leyenda { grid-area: leyenda; } .consola-tarjeta { grid-area: consola; }
   .indicadores { margin-left: 0; order: 3; width: 100%; }
 }
 @media (max-width: 600px) {
@@ -140,7 +176,8 @@ kbd { background: rgba(0, 0, 0, .35); border: 1px solid rgba(255, 255, 255, .35)
   .controles > .btn { flex: 1 1 auto; }
   .interruptor { margin: 4px 0; width: 100%; }
   .manos { grid-template-columns: 1fr; }
-  .cadena > div { grid-template-columns: 1fr; gap: 2px; }
+  .cadena { grid-template-columns: 1fr; }
+  .estado-fila { flex-direction: column; align-items: flex-start; gap: 6px; }
   .consola { height: 200px; }
   .pie-sep { display: none; }
 }

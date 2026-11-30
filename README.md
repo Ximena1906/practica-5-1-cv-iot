@@ -28,7 +28,8 @@ El video **nunca sale del navegador**: solo viajan códigos de comando. Los text
 
 ```
 practica-5-1-cv-iot/
-├── index.html                 interfaz (Bootstrap 5.3.3 con SRI)
+├── index.html                 interfaz (Bootstrap 5.3.3 con SRI); en escritorio ocupa la ventana sin desplazarse
+├── assets/gestos/             imagen de cada gesto (generada con el mismo modelo de mano de las pruebas)
 ├── css/styles.css             tema y diseño responsivo (escritorio y celular)
 ├── js/
 │   ├── config.js              URLs, versión de MediaPipe, UMBRALES y tabla de gestos (todo ajustable)
@@ -48,15 +49,18 @@ practica-5-1-cv-iot/
 
 ## Gestos (tabla con umbrales de `js/config.js`)
 
-Los ángulos se miden en el vector muñeca (0) → base del dedo medio (9), en la vista del usuario, restando la posición
-neutral calibrada. Entre sectores hay huecos: ahí el gesto es **ambiguo** y no se envía nada.
+Con la palma abierta, el ángulo se mide en el vector muñeca (0) → base del dedo medio (9); con solo el índice, en el
+vector 5 → 8. Ambos en la vista del usuario y restando la posición neutral calibrada. Girar y mover lateral usan
+**formas de mano distintas** (palma ladeada vs. índice señalando) para que no dependan de unos pocos grados.
+Entre sectores hay huecos: ahí el gesto es **ambiguo** y no se envía nada. Cada fila de la tabla de la app muestra
+la imagen de la mano (`assets/gestos/`).
 
 | Mano | Gesto | Regla | Comando | Código | Tipo |
 |---|---|---|---|---|---|
-| Izquierda | Palma abierta, dedos arriba | \|a\| ≤ 25° | AVANZAR | 1 | sostenido |
-| Izquierda | Palma abierta, dedos abajo | \|a\| ≥ 145° | RETROCEDER | 2 | sostenido |
-| Izquierda | Inclinada a tu izquierda / derecha | 35°–60° | GIRAR_IZQUIERDA / GIRAR_DERECHA | 3 / 4 | sostenido |
-| Izquierda | Horizontal a tu izquierda / derecha | 72°–115° | MOVER_IZQUIERDA / MOVER_DERECHA | 7 / 8 | sostenido |
+| Izquierda | Palma abierta, dedos arriba | \|a\| ≤ 22° | AVANZAR | 1 | sostenido |
+| Izquierda | Palma abierta, dedos abajo | \|a\| ≥ 140° | RETROCEDER | 2 | sostenido |
+| Izquierda | Palma abierta ladeada a tu izquierda / derecha | 30°–85° | GIRAR_IZQUIERDA / GIRAR_DERECHA | 3 / 4 | sostenido |
+| Izquierda | Solo el índice señalando a tu izquierda / derecha | 45°–135° | MOVER_IZQUIERDA / MOVER_DERECHA | 7 / 8 | sostenido |
 | Derecha | Solo índice hacia arriba / abajo | \|a\| ≤ 50° / ≥ 130° | SUBIR_BRAZO / BAJAR_BRAZO | 5 / 6 | pulso |
 | Derecha | Seña OK (pinza pulgar-índice) | distancia 4–8 / palma < 0.33 (sale > 0.45) | LUCES | 10 | pulso |
 | Derecha | Seña V (índice y medio) | dos dedos extendidos | BOCINA | 11 | pulso |
@@ -103,7 +107,7 @@ python -m http.server 5500
 ## Pruebas
 
 ```bash
-node --test tests/*.test.mjs           # 34 pruebas unitarias: motor de gestos, controlador e integración con CONTROL
+node --test tests/*.test.mjs           # 35 pruebas unitarias: motor de gestos, controlador e integración con CONTROL
 ```
 
 Pruebas funcionales A–E (`tests/funcionales/pruebas_funcionales.py`): ejecutan la app real con la cámara falsa de

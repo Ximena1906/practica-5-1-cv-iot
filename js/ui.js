@@ -54,7 +54,7 @@ export function mostrarManos(interp, estables = {}) {
     caja.dataset.activa = String(Boolean(m?.comando));
     caja.querySelector('.mano-gesto').textContent = m ? `${m.gesto}${estables[lado] === m.gesto ? ' ✓' : ''}` : '—';
     caja.querySelector('.mano-comando').textContent = m ? (m.comando || 'Sin comando') : 'Sin comando';
-    caja.querySelector('.mano-detalle').textContent = m
+    caja.querySelector('.mano-detalle').title = caja.querySelector('.mano-detalle').textContent = m
       ? `${NOMBRE_GESTO(lado, m.gesto)} · ${m.anguloGrados}° · pinza ${m.pinza} · puntuación heurística ${m.puntuacionHeuristica} · modelo: ${m.lateralidad.etiqueta} ${Math.round(m.lateralidad.score * 100)}%${m.lateralidad.metodo === 'posicion' ? ' (lado por posición)' : ''}`
       : 'No detectada';
   }
@@ -64,6 +64,7 @@ export function mostrarManos(interp, estables = {}) {
 export function cadena(campo, texto, estado = '') {
   const el = $(`cad-${campo}`);
   el.textContent = texto;
+  el.title = texto;                                      // el texto completo si se recorta a dos líneas
   if (estado) el.dataset.estado = estado; else delete el.dataset.estado;
 }
 
@@ -75,12 +76,22 @@ export function leyenda(catalogo) {
     for (const [gesto, info] of Object.entries(grupo)) {
       const c = info.comando ? porNombre.get(info.comando) : null;
       const tr = document.createElement('tr');
-      tr.dataset.disponible = String(!info.comando || Boolean(c && c.activo !== false));
+      tr.dataset.disponible = String(!info.comando || !catalogo || Boolean(c && c.activo !== false));   // sin sesión aún no se tacha nada
+      const tdImg = document.createElement('td');
+      tdImg.className = 'celda-img';
+      const img = document.createElement('img');
+      img.src = `assets/gestos/${lado}-${gesto}.svg`;
+      img.alt = '';                                        // la descripción ya está en la fila
+      img.loading = 'lazy';
+      img.width = lado === 'ambas' ? 80 : 50;
+      img.height = 50;
+      tdImg.append(img);
+      tr.append(tdImg);
       const celdas = [
         lado === 'ambas' ? 'Ambas' : lado === 'izquierda' ? 'Izquierda' : 'Derecha',
         info.descripcion,
         info.comando || '— (sin comando)',
-        info.comando ? (c ? String(c.codigo) : catalogo ? 'no disponible' : 'carga el catálogo') : '—',
+        info.comando ? (c ? String(c.codigo) : catalogo ? 'inactivo' : '—') : '—',
         info.comando ? TIPO_COMANDO[info.comando] : 'neutral',
       ];
       celdas.forEach((texto, i) => {
